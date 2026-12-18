@@ -13,7 +13,7 @@ use std::path::PathBuf;
         \n  jaunte daemon \
         "
 )]
-/// Run-or-raise for Hyprland and Niri
+/// Run-or-raise for Hyprland, Niri and GNOME
 pub(crate) struct Args {
     /// Command to run the application (e.g., `ghostty`).
     #[arg(required = true)]

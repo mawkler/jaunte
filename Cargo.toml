@@ -1,6 +1,6 @@
 [package]
 name = "jaunte"
-description = "Run-or-raise for Hyprland and Niri"
+description = "Run-or-raise for Hyprland, Niri and GNOME"
 version = "0.3.0"
 edition = "2024"
 license = "GPL-3.0-or-later"

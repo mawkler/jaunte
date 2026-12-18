@@ -94,6 +94,5 @@ impl compositor::Compositor for Compositor {
 
     fn is_running(&self) -> bool {
         std::env::var("NIRI_SOCKET").is_ok()
-            || Command::new("niri").arg("--version").output().is_ok()
     }
 }

@@ -93,6 +93,19 @@ hl.on("hyprland.start", function() hl.exec_cmd("jaunte daemon") end)
 
 </details>
 
+### GNOME
+
+<details>
+<summary><b>Click to expand</b></summary>
+
+GNOME only gets run-or-raise, without the switcher: it doesn't let other programs draw on top of it or see when Super is released. A shortcut goes to its program's most recent window, its next window when pressed again, and starts the program when nothing is open.
+
+1. Install and enable the [Window Calls](https://extensions.gnome.org/extension/4724/window-calls/) extension, which Jaunte asks for the windows
+2. Install Jaunte as above
+3. In Settings → Keyboard → View and Customize Shortcuts → Custom Shortcuts, add one per program, for example `Super + t` running `jaunte ghostty`
+
+</details>
+
 ## Configuration
 
 Configuration is in `~/.config/jaunte/config.toml`, and it hot-reloads Jaunte on save.

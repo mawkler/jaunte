@@ -7,11 +7,13 @@ use super::{Compositor, integrations};
 pub(crate) enum ActiveCompositor {
     Hyprland(integrations::hyprland::Compositor),
     Niri(integrations::niri::Compositor),
+    Gnome(integrations::gnome::Compositor),
 }
 
-const COMPOSITORS: [ActiveCompositor; 2] = [
+const COMPOSITORS: [ActiveCompositor; 3] = [
     ActiveCompositor::Hyprland(integrations::hyprland::Compositor),
     ActiveCompositor::Niri(integrations::niri::Compositor),
+    ActiveCompositor::Gnome(integrations::gnome::Compositor),
 ];
 
 pub(crate) fn detect() -> anyhow::Result<ActiveCompositor> {
