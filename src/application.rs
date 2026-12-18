@@ -1,6 +1,15 @@
+use std::fs;
+use std::time::Duration;
+
 use anyhow::{Context, Result};
 
 use crate::compositor::{ActiveCompositor, Compositor, Window};
+use crate::daemon::runtime_path;
+
+/// How soon another press has to follow for it to carry on the same switch
+/// rather than start a new one. There's no telling when Super is released
+/// from here, so time stands in for it.
+const SESSION: Duration = Duration::from_secs(1);
 
 pub(crate) struct Application {
     app: String,
@@ -19,7 +28,7 @@ impl Application {
 
     pub(crate) fn run(&self) -> anyhow::Result<()> {
         let search_string = self.app_id.as_deref().unwrap_or(&self.app).to_lowercase();
-        let sibling_windows = self
+        let mut sibling_windows = self
             .get_window_group(&search_string)
             .context("failed to get window group")?;
 
@@ -32,6 +41,11 @@ impl Application {
             .compositor
             .get_focused_window()
             .context("failed to get focused window")?;
+
+        if let Some(focused_window) = &focused_window {
+            resume(&mut sibling_windows, &saved_order(focused_window));
+        }
+        save_order(&sibling_windows);
 
         let target_window =
             Self::get_cycle_window_target(focused_window.as_ref(), &sibling_windows);
@@ -107,5 +121,100 @@ impl Application {
             .into_iter()
             .filter(|window| window.app_id.to_lowercase() == target_app_id)
             .collect())
+    }
+}
+
+/// Where the switch in progress keeps its order of windows between presses.
+fn session_path() -> std::path::PathBuf {
+    runtime_path("-session")
+}
+
+/// The order the switch in progress has been going through windows in, or
+/// nothing if the last press was too long ago or focus has left the switch.
+fn saved_order(focused_window: &Window) -> Vec<String> {
+    let path = session_path();
+    let in_progress = fs::metadata(&path)
+        .and_then(|metadata| metadata.modified())
+        .is_ok_and(|modified| modified.elapsed().is_ok_and(|age| age < SESSION));
+
+    if !in_progress {
+        return vec![];
+    }
+
+    let order: Vec<String> = fs::read_to_string(&path)
+        .unwrap_or_default()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+
+    if order.contains(&focused_window.id) {
+        order
+    } else {
+        vec![]
+    }
+}
+
+fn save_order(windows: &[Window]) {
+    let order: String = windows
+        .iter()
+        .map(|window| window.id.clone() + "\n")
+        .collect();
+
+    // Losing it only means that the next press starts a new switch.
+    let _ = fs::write(session_path(), order);
+}
+
+/// Puts `windows` back in the order the switch in progress found them in, so
+/// that pressing again carries on to a window it hasn't been to yet, instead of
+/// going back to the one it came from. Windows opened since go last.
+fn resume(windows: &mut [Window], order: &[String]) {
+    windows.sort_by_key(|window| {
+        order
+            .iter()
+            .position(|id| *id == window.id)
+            .unwrap_or(usize::MAX)
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn window(id: &str) -> Window {
+        Window {
+            id: id.to_owned(),
+            app_id: "ghostty".to_owned(),
+            title: String::new(),
+            size: None,
+            initial_title: String::new(),
+        }
+    }
+
+    /// `b` is focused, having been switched to from `a`, so it's now the most
+    /// recently used.
+    fn after_switching_from_a_to_b() -> Vec<Window> {
+        vec![window("b"), window("a"), window("c")]
+    }
+
+    #[test]
+    fn a_new_switch_goes_back_to_the_window_used_before() {
+        let mut windows = after_switching_from_a_to_b();
+        resume(&mut windows, &[]);
+
+        let focused = window("b");
+        let target = Application::get_cycle_window_target(Some(&focused), &windows);
+
+        assert_eq!(target.id, "a");
+    }
+
+    #[test]
+    fn a_switch_in_progress_goes_on_to_a_window_it_hasnt_been_to() {
+        let mut windows = after_switching_from_a_to_b();
+        resume(&mut windows, &["a", "b", "c"].map(str::to_owned));
+
+        let focused = window("b");
+        let target = Application::get_cycle_window_target(Some(&focused), &windows);
+
+        assert_eq!(target.id, "c");
     }
 }

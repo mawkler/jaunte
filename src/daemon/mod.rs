@@ -30,7 +30,7 @@ use crate::switcher::{Direction, Session};
 use controller::{Controller, Effect, Event};
 use view::{Absent, View};
 
-pub(crate) use ipc::switch;
+pub(crate) use ipc::{runtime_path, switch};
 
 /// How long to let a configuration file settle before reading it. Editors
 /// write, rename and truncate in quick succession, and Jaunte would rather
