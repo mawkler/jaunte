@@ -13,9 +13,9 @@ use std::rc::Rc;
 use serde::Serialize;
 
 use super::apps::Apps;
-use crate::compositor::integrations::hyprland;
 use super::quickshell::Quickshell;
 use crate::compositor::Window;
+use crate::compositor::integrations::hyprland;
 use crate::config::{self, Config};
 use crate::switcher::{Row, Session};
 use crate::theme::Palette;

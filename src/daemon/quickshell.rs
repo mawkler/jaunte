@@ -171,7 +171,10 @@ impl Quickshell {
         let child = match command.spawn() {
             Ok(child) => child,
             Err(error) => {
-                eprintln!("jaunte: failed to start {}: {error}", self.program.display());
+                eprintln!(
+                    "jaunte: failed to start {}: {error}",
+                    self.program.display()
+                );
                 self.again();
                 return;
             }

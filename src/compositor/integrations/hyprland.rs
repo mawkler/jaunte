@@ -523,7 +523,9 @@ impl Flags {
 /// Lua that turns the keysym confirms on or off, whichever run of the daemon
 /// made them.
 fn turn_held_confirms(on: bool) -> String {
-    format!("for _, e in pairs(__jaunte or {{}}) do if e.held then e.bind:set_enabled({on}) end end")
+    format!(
+        "for _, e in pairs(__jaunte or {{}}) do if e.held then e.bind:set_enabled({on}) end end"
+    )
 }
 
 /// The binds for one steering key.
