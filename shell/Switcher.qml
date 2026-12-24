@@ -44,11 +44,11 @@ Item {
     readonly property Item panelItem: panel
     readonly property int maxHeight: resolve(settings.maxHeight, screenHeight)
 
-    // The room on the sheet under the windows, with the keys that walk them,
-    // and as much again over them, so that they sit in the middle of it.
-    readonly property real sheetRoom: Theme.hintGap + hints.height + Theme.sheetPadBottom
+    // The room on the sheet under the windows, and as much again over them,
+    // so that they sit in the middle of it.
+    readonly property real sheetRoom: Theme.sheetPadBottom
     // Everything in the panel but the windows.
-    readonly property real chrome: Theme.padTop + title.implicitHeight + Theme.headingGap + bar.implicitHeight + Theme.barGap + 2 * sheetRoom + Theme.sheetInset
+    readonly property real chrome: Theme.padTop + title.implicitHeight + Theme.headingGap + bar.implicitHeight + Theme.barGap + 2 * sheetRoom + Theme.hintGap + hints.height + Theme.padTop
     // The room a window's title takes under its picture, which has to hold
     // the key beside it as well, and does so whether or not there is one: the
     // windows are the same size either way.
@@ -132,7 +132,9 @@ Item {
 
         anchors.centerIn: parent
         width: switcher.contentWidth + 2 * Theme.padSide
-        height: hints.y + hints.height + Theme.sheetPadBottom + Theme.sheetInset
+        // The keys at the bottom are as far from its edge as the heading is
+        // from the top.
+        height: hints.y + hints.height + Theme.padTop
         radius: Theme.panelRadius
         color: Theme.withAlpha(Theme.panel, switcher.backgroundOpacity)
         border.width: 1
@@ -193,11 +195,13 @@ Item {
         // on a sheet that the tab is part of. Behind the applications, so
         // that the tab is too.
         Sheet {
+            id: sheet
+
             anchors.fill: parent
             sheetX: Theme.sheetInset
             sheetY: bar.y + bar.height + Theme.barGap
             sheetWidth: panel.width - 2 * Theme.sheetInset
-            sheetHeight: hints.y + hints.height + Theme.sheetPadBottom - sheetY
+            sheetHeight: strip.y + strip.height + switcher.sheetRoom - sheetY
             tabX: bar.x + bar.tabX - Theme.cellGap / 2
             tabWidth: Theme.cellSize + Theme.cellGap
             tabTop: bar.y - Theme.tabRise
@@ -286,19 +290,20 @@ Item {
             }
         }
 
-        // The keys that walk the windows, with the windows: the application's
-        // own key, and Shift with it the other way, when there is more than
-        // one window to walk. Then Ctrl with it, for a window it doesn't have
-        // yet, and the key that closes one, if there is one. Kept in place
-        // without one, so that the panel stays the same size.
+        // The keys that walk the windows, under the sheet and in line with
+        // the key that cancels: the application's own key, and Shift with it
+        // the other way, when there is more than one window to walk. Then
+        // Ctrl with it, for a window it doesn't have yet, and the key that
+        // closes one, if there is one. Kept in place without one, so that the
+        // panel stays the same size.
         Row {
             id: hints
 
             readonly property string key: switcher.scene?.cycleKey ?? ""
             readonly property bool several: (switcher.rows[switcher.scene?.target ?? ""]?.windows.length ?? 0) > 1
 
-            x: strip.x + strip.width - width - Theme.cardPad
-            y: strip.y + strip.height + Theme.hintGap
+            x: title.x + title.width - width
+            y: sheet.bottomEdge + Theme.hintGap
             height: implicitHeight
             spacing: 12
             opacity: key !== "" ? 1 : 0

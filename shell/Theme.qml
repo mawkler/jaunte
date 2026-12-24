@@ -19,23 +19,23 @@ Singleton {
     readonly property real barGap: 16
 
     // The sheet, and the tab joining it to the application being switched
-    // to. It is the panel less this all round, with corners that nest inside
-    // the panel's.
+    // to. It is the panel less this either side, with corners that nest
+    // inside the panel's.
     readonly property real sheetInset: 20
     // The windows sit this far inside the sheet, and the heading lines up
     // with them.
     readonly property real sheetPadSide: 8
     readonly property real padSide: sheetInset + sheetPadSide
     readonly property real sheetRadius: 10
-    // Under the keys at the bottom of the sheet. The room over the windows is
-    // all of the room under them, keys included.
-    readonly property real sheetPadBottom: 8
+    // Under the windows at the bottom of the sheet. The room over them is the
+    // same.
+    readonly property real sheetPadBottom: 16
     // How far the tab reaches above its application's cell, and how round the
     // corners are where it meets the sheet.
     readonly property real tabRise: 6
     readonly property real fillet: 10
-    // Between the windows and the keys that walk them.
-    readonly property real hintGap: 6
+    // Between the sheet and the keys under it that walk its windows.
+    readonly property real hintGap: 12
 
     // The applications: a cell each, with a dot per open window under the
     // icon and the key that reaches it under the cell.
